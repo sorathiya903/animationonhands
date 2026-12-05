@@ -3,2015 +3,1020 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f5f7ff">
-
-<title>GSEB AI Question Checker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GSEB Science Question Checker</title>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
 :root {
-  --primary: #4f46e5;
-  --primary-dark: #3730a3;
-  --accent: #0ea5e9;
-  --bg: #f5f7ff;
-  --surface: #ffffff;
-  --text: #172033;
-  --muted: #64748b;
-  --border: #e2e8f0;
-  --green: #059669;
-  --orange: #d97706;
-  --red: #dc2626;
-  --shadow: 0 12px 35px rgba(30, 41, 90, .07);
+  --bg:#f3f6fc;
+  --surface:#ffffff;
+  --text:#172033;
+  --muted:#68758b;
+  --primary:#536dfe;
+  --border:#e4e9f2;
+  --green:#0d9b70;
+  --red:#e05252;
 }
 
-* {
-  box-sizing: border-box;
-  font-family: Inter, system-ui, -apple-system, sans-serif;
-}
+* { box-sizing:border-box; }
 
 body {
-  margin: 0;
-  padding: 25px 15px;
-  padding-bottom: calc(30px + env(safe-area-inset-bottom));
-  background:
-    radial-gradient(circle at 10% 0%, #e0e7ff 0, transparent 35%),
-    radial-gradient(circle at 100% 20%, #e0f2fe 0, transparent 30%),
-    var(--bg);
-  color: var(--text);
-  min-height: 100vh;
-}
-
-button, textarea {
-  font: inherit;
-}
-
-button {
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-button:disabled {
-  cursor: not-allowed;
-  opacity: .5;
-  transform: none !important;
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Inter,Arial,sans-serif;
 }
 
 .container {
-  width: 100%;
-  max-width: 760px;
-  margin: auto;
+  width:min(900px,94%);
+  margin:35px auto;
 }
 
-.header {
-  margin-bottom: 23px;
-  animation: slideDown .6s ease both;
+header {
+  margin-bottom:25px;
 }
 
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--primary);
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
+header h1 {
+  font-size:clamp(25px,5vw,36px);
+  margin:0 0 8px;
+  letter-spacing:-1.2px;
 }
 
-.brand-icon {
-  width: 38px;
-  height: 38px;
-  display: grid;
-  place-items: center;
-  border-radius: 12px;
-  color: white;
-  background: linear-gradient(135deg, #4f46e5, #0ea5e9);
-  font-size: 19px;
-  box-shadow: 0 5px 15px #4f46e544;
-}
-
-.header h1 {
-  font-size: clamp(27px, 6vw, 38px);
-  line-height: 1.2;
-  letter-spacing: -1.4px;
-  margin: 17px 0 8px;
-}
-
-.gradient {
-  background: linear-gradient(100deg, #4f46e5, #0284c7);
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
-}
-
-.subtitle {
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.7;
-  margin: 0;
+header p {
+  color:var(--muted);
+  margin:0;
+  line-height:1.6;
 }
 
 .card {
-  background: var(--surface);
-  border: 1px solid rgba(226,232,240,.9);
-  border-radius: 20px;
-  padding: 21px;
-  box-shadow: var(--shadow);
-  margin-bottom: 16px;
-  animation: fadeUp .5s ease both;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:22px;
+  margin-bottom:18px;
+  box-shadow:0 8px 30px rgba(30,50,90,.035);
 }
 
-.section-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 13px;
+.card h2 {
+  font-size:17px;
+  margin:0 0 16px;
 }
 
-.section-heading h2 {
-  margin: 0;
-  font-size: 16px;
-  letter-spacing: -.3px;
-}
-
-.section-label {
-  font-size: 11px;
-  color: var(--muted);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .7px;
-}
-
-textarea {
-  width: 100%;
-  min-height: 115px;
-  resize: vertical;
-  border: 1px solid var(--border);
-  background: #fafbff;
-  border-radius: 13px;
-  padding: 15px;
-  font-size: 16px;
-  line-height: 1.6;
-  color: var(--text);
-  outline: none;
-  transition: border .2s, box-shadow .2s;
-}
-
-textarea:focus {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 4px #4f46e514;
+button,input {
+  font:inherit;
 }
 
 button {
-  border: none;
-  border-radius: 11px;
-  padding: 13px 16px;
-  font-weight: 700;
-  font-size: 14px;
-  transition: transform .2s, filter .2s, box-shadow .2s;
+  border:0;
+  border-radius:11px;
+  padding:12px 17px;
+  cursor:pointer;
+  font-weight:700;
+  transition:.2s;
+}
+
+button:disabled {
+  opacity:.5;
+  cursor:not-allowed;
 }
 
 button:not(:disabled):active {
-  transform: scale(.97);
+  transform:scale(.97);
 }
 
-.primary-btn {
-  color: white;
-  background: linear-gradient(120deg, #4f46e5, #2563eb);
-  box-shadow: 0 5px 14px #4f46e533;
+.primary {
+  background:var(--primary);
+  color:white;
 }
 
-.primary-btn:not(:disabled):hover {
-  box-shadow: 0 8px 20px #4f46e544;
+.secondary {
+  background:#eef1ff;
+  color:#465de0;
 }
 
-.secondary-btn {
-  color: #4338ca;
-  background: #eef2ff;
-  border: 1px solid #e0e7ff;
+.danger {
+  background:#fff0f0;
+  color:var(--red);
 }
 
-.random-btn {
-  color: #0369a1;
-  background: #e0f2fe;
-  border: 1px solid #bae6fd;
+.full {
+  width:100%;
 }
 
-.danger-btn {
-  color: #b91c1c;
-  background: #fef2f2;
-  border: 1px solid #fecaca;
+input {
+  width:100%;
+  border:1px solid var(--border);
+  padding:14px;
+  border-radius:11px;
+  outline:none;
+  background:#fff;
+  color:var(--text);
 }
 
-.full-btn {
-  width: 100%;
-  margin-top: 12px;
+input:focus {
+  border-color:var(--primary);
+  box-shadow:0 0 0 3px rgba(83,109,254,.1);
 }
 
-.button-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-top: 12px;
-}
-
-.status-box {
-  margin-top: 17px;
-  padding: 13px;
-  background: #f8fafc;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-}
-
-.status-top {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  font-size: 13px;
-  font-weight: 650;
-  line-height: 1.5;
-}
-
-.status-dot {
-  width: 9px;
-  height: 9px;
-  flex-shrink: 0;
-  background: #94a3b8;
-  border-radius: 50%;
-}
-
-.status-dot.active {
-  background: #3b82f6;
-  animation: pulse 1.3s infinite;
-}
-
-.status-dot.success {
-  background: #10b981;
-}
-
-.status-dot.error {
-  background: #ef4444;
+.progress-track {
+  height:8px;
+  background:#edf0f6;
+  border-radius:20px;
+  overflow:hidden;
+  margin:14px 0;
 }
 
 .progress {
-  height: 7px;
-  border-radius: 20px;
-  background: #e2e8f0;
-  margin-top: 12px;
-  overflow: hidden;
+  width:0%;
+  height:100%;
+  background:linear-gradient(90deg,#536dfe,#8a63ee);
+  border-radius:20px;
+  transition:width .3s;
 }
 
-.progress-fill {
-  height: 100%;
-  width: 0%;
-  background: linear-gradient(90deg, #4f46e5, #0ea5e9);
-  border-radius: 20px;
-  transition: width .3s ease;
-}
-
-.status-meta {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  margin-top: 9px;
-  font-size: 11px;
-  color: var(--muted);
-}
-
-.pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-  margin-top: 13px;
-}
-
-.pill {
-  padding: 6px 10px;
-  border-radius: 20px;
-  background: #eef2ff;
-  color: #4338ca;
-  font-size: 11px;
-  font-weight: 700;
-  animation: fadeUp .35s ease both;
-}
-
-.pill.cached {
-  background: #ecfdf5;
-  color: #047857;
-}
-
-.pill.failed {
-  background: #fef2f2;
-  color: #b91c1c;
+.status {
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.6;
 }
 
 .stats {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 11px;
-  margin-bottom: 16px;
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:10px;
 }
 
 .stat {
-  background: white;
-  border: 1px solid var(--border);
-  border-radius: 15px;
-  padding: 15px;
-  box-shadow: 0 5px 20px #0f172a08;
+  background:#f6f8ff;
+  padding:15px 10px;
+  border-radius:12px;
+  text-align:center;
 }
 
-.stat-value {
-  font-size: 24px;
-  font-weight: 850;
-  letter-spacing: -1px;
-  color: var(--primary);
+.stat strong {
+  display:block;
+  font-size:22px;
+  color:var(--primary);
 }
 
-.stat-label {
-  margin-top: 4px;
-  font-size: 11px;
-  color: var(--muted);
-  font-weight: 650;
+.stat span {
+  color:var(--muted);
+  font-size:11px;
 }
 
-.random-card {
-  display: none;
-  background: linear-gradient(135deg, #eef2ff, #f0f9ff);
-  border: 1px solid #c7d2fe;
-  border-radius: 15px;
-  padding: 17px;
-  margin-top: 15px;
-  animation: fadeUp .35s ease both;
+.question {
+  background:#f8f9ff;
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:18px;
+  margin-top:15px;
+  line-height:1.8;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
 }
 
-.random-card.show {
-  display: block;
-}
-
-.random-title {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 12px;
-}
-
-.random-title strong {
-  color: #4338ca;
-  font-size: 12px;
-}
-
-.random-question {
-  font-size: 16px;
-  font-weight: 650;
-  line-height: 1.8;
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
-}
-
-.random-meta {
-  font-size: 11px;
-  color: var(--muted);
-  margin-top: 12px;
+.question-meta {
+  color:var(--muted);
+  font-size:12px;
+  margin-bottom:10px;
 }
 
 .result {
-  padding: 16px;
-  border-radius: 13px;
-  margin-top: 12px;
-  border-left: 4px solid;
-  animation: fadeUp .35s ease both;
-  overflow-wrap: anywhere;
+  margin-top:15px;
+  padding:16px;
+  border-radius:12px;
+  background:#f5f7fc;
+  line-height:1.7;
 }
 
-.strong {
-  background: #ecfdf5;
-  border-color: #10b981;
+.good { color:var(--green); }
+.bad { color:var(--red); }
+
+.actions {
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:15px;
 }
 
-.possible {
-  background: #eff6ff;
-  border-color: #3b82f6;
+.actions button {
+  flex:1;
+  min-width:130px;
 }
 
-.weak {
-  background: #fffbeb;
-  border-color: #f59e0b;
+.paper-list {
+  display:grid;
+  gap:9px;
+  margin-top:14px;
 }
 
-.none {
-  background: #fef2f2;
-  border-color: #ef4444;
+.paper-item {
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  padding:12px;
+  background:#f7f8fc;
+  border-radius:10px;
+  font-size:13px;
 }
 
-.tag {
-  display: inline-block;
-  background: #ffffffd9;
-  color: #334155;
-  border: 1px solid #e2e8f0;
-  padding: 5px 8px;
-  border-radius: 6px;
-  font-size: 11px;
-  font-weight: 700;
-  margin: 4px 3px 4px 0;
+.hidden { display:none; }
+
+footer {
+  text-align:center;
+  color:var(--muted);
+  font-size:12px;
+  padding:20px;
 }
 
-.original {
-  margin-top: 11px;
-  padding: 12px;
-  background: #ffffffb8;
-  border-radius: 9px;
-  line-height: 1.7;
-  font-size: 14px;
-  white-space: pre-wrap;
-}
-
-.result h3 {
-  margin: 0 0 9px;
-  font-size: 14px;
-}
-
-.result p {
-  margin-bottom: 0;
-}
-
-.small {
-  color: var(--muted);
-  font-size: 11px;
-  margin-top: 10px;
-}
-
-.cache-info {
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.7;
-  margin-top: 10px;
-}
-
-.footer {
-  text-align: center;
-  font-size: 11px;
-  color: #94a3b8;
-  padding: 15px 0;
-}
-
-.spinner {
-  display: inline-block;
-  width: 14px;
-  height: 14px;
-  border: 2px solid #c7d2fe;
-  border-top-color: var(--primary);
-  border-radius: 50%;
-  animation: spin .8s linear infinite;
-}
-
-.hidden {
-  display: none !important;
-}
-
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes slideDown {
-  from { opacity: 0; transform: translateY(-12px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes pulse {
-  50% { opacity: .35; transform: scale(.8); }
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-
-@media (max-width: 480px) {
-  body {
-    padding: 19px 12px;
-  }
-
-  .card {
-    padding: 16px;
-    border-radius: 16px;
-  }
-
-  .button-row {
-    grid-template-columns: 1fr;
-  }
-
-  .header h1 {
-    font-size: 29px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: .01ms !important;
-    transition-duration: .01ms !important;
-  }
+@media(max-width:550px) {
+  .container { margin:22px auto; }
+  .card { padding:17px; }
+  .stats { grid-template-columns:repeat(2,1fr); }
 }
 </style>
 </head>
 
 <body>
-
 <div class="container">
 
-  <header class="header">
+<header>
+  <h1>Science Question Checker</h1>
+  <p>Practice GSEB Class 10 Science questions using your previous question papers.</p>
+</header>
 
-    <div class="brand">
-      <div class="brand-icon">✦</div>
-      GSEB STUDY TOOLS
-    </div>
+<section class="card">
+  <h2>Question database</h2>
 
-    <h1>
-      Science <span class="gradient">Question Checker</span>
-    </h1>
-
-    <p class="subtitle">
-      Discover repeated and similar questions from previous
-      GSEB Class 10 Science papers using local AI.
-    </p>
-
-  </header>
-
-  <!-- STATISTICS -->
-
-  <div class="stats">
-
-    <div class="stat">
-      <div class="stat-value" id="questionCount">0</div>
-      <div class="stat-label">EXTRACTED QUESTIONS</div>
-    </div>
-
-    <div class="stat">
-      <div class="stat-value" id="paperCount">0</div>
-      <div class="stat-label">PAPERS AVAILABLE</div>
-    </div>
-
+  <div class="status" id="status">
+    Preparing application...
   </div>
 
-  <!-- SEARCH -->
+  <div class="progress-track">
+    <div class="progress" id="progress"></div>
+  </div>
 
-  <section class="card">
-
-    <div class="section-heading">
-      <h2>Find similar questions</h2>
-      <span class="section-label">AI SEARCH</span>
+  <div class="stats">
+    <div class="stat">
+      <strong id="totalQuestions">0</strong>
+      <span>Questions</span>
     </div>
+    <div class="stat">
+      <strong id="processedPages">0</strong>
+      <span>Pages processed</span>
+    </div>
+    <div class="stat">
+      <strong id="paperCount">0</strong>
+      <span>PDF papers</span>
+    </div>
+    <div class="stat">
+      <strong id="cacheStatus">No</strong>
+      <span>Saved locally</span>
+    </div>
+  </div>
 
-    <textarea
-      id="query"
-      placeholder="Example: Why do planets not twinkle?"
-      spellcheck="false"
-    ></textarea>
+  <div class="paper-list" id="paperList"></div>
 
-    <button class="primary-btn full-btn" id="searchBtn" disabled>
-      <span id="searchBtnText">Preparing AI...</span>
+  <div class="actions">
+    <button class="secondary" id="reloadButton">Reload papers</button>
+    <button class="danger" id="clearButton">Clear saved questions</button>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Check your answer</h2>
+
+  <input
+    id="answerInput"
+    type="text"
+    placeholder="Enter or paste your answer..."
+  >
+
+  <div class="actions">
+    <button class="primary full" id="checkButton" disabled>
+      Check answer
     </button>
+  </div>
 
-    <div id="results"></div>
+  <div id="checkResult" class="result hidden"></div>
+</section>
 
-  </section>
+<section class="card">
+  <h2>Random question practice</h2>
 
-  <!-- RANDOM QUESTION -->
+  <p class="status">
+    Select a random question from the complete question database.
+    MCQ options and question sub-parts are retained.
+  </p>
 
-  <section class="card">
+  <button class="primary full" id="randomButton" disabled>
+    Generate random question
+  </button>
 
-    <div class="section-heading">
-      <h2>Random practice question</h2>
-      <span class="section-label">PRACTICE</span>
-    </div>
+  <div id="randomQuestion" class="question hidden"></div>
 
-    <p class="subtitle">
-      Get a random question from the extracted previous-year papers.
-    </p>
-
-    <button class="random-btn full-btn" id="randomBtn" disabled>
-      ✦ Generate Random Question
+  <div class="actions">
+    <button class="secondary" id="nextButton" disabled>
+      Another question
     </button>
-
-    <div class="random-card" id="randomCard">
-
-      <div class="random-title">
-        <strong>YOUR PRACTICE QUESTION</strong>
-        <span class="section-label" id="randomYear"></span>
-      </div>
-
-      <div class="random-question" id="randomQuestion"></div>
-
-      <div class="random-meta" id="randomMeta"></div>
-
-      <button
-        class="secondary-btn full-btn"
-        id="anotherRandomBtn"
-      >
-        ↻ Another Question
-      </button>
-
-    </div>
-
-  </section>
-
-  <!-- PAPER LOADING -->
-
-  <section class="card">
-
-    <div class="section-heading">
-      <h2>Paper database</h2>
-      <span class="section-label">PDF + OCR</span>
-    </div>
-
-    <div class="status-box">
-
-      <div class="status-top">
-        <span class="status-dot active" id="statusDot"></span>
-        <span id="status">Initializing application...</span>
-      </div>
-
-      <div class="progress">
-        <div class="progress-fill" id="progressBar"></div>
-      </div>
-
-      <div class="status-meta">
-        <span id="statusDetail">Please wait</span>
-        <strong id="progressText">0%</strong>
-      </div>
-
-    </div>
-
-    <div class="pills" id="papers"></div>
-
-    <p class="cache-info" id="cacheInfo">
-      Questions are saved locally after each paper finishes processing.
-    </p>
-
-  </section>
-
-  <!-- STORAGE MANAGEMENT -->
-
-  <section class="card">
-
-    <div class="section-heading">
-      <h2>Storage management</h2>
-      <span class="section-label">LOCAL CACHE</span>
-    </div>
-
-    <p class="subtitle">
-      Remove the saved question database if you want to
-      scan the PDFs again on your next visit.
-    </p>
-
-    <button class="danger-btn full-btn" id="clearBtn">
-      Clear Saved Questions
-    </button>
-
-    <p class="cache-info">
-      This only removes this application's saved question cache.
-      It does not delete your PDF files or other website storage.
-      The currently loaded questions remain available until you leave
-      or reload the page.
-    </p>
-
-  </section>
-
-  <footer class="footer">
-    GSEB Class 10 Science · Local AI · No remote inference API
-  </footer>
+  </div>
+</section>
 
 </div>
 
+<footer>
+  GSEB Science Practice Tool
+</footer>
 
-<script type="module">
-
-// ==========================================
-// 1. IMPORT AI
-// ==========================================
-
-import {
-  pipeline,
-  env
-} from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2";
-
-
-// ==========================================
-// 2. CONFIGURATION
-// ==========================================
-
-const MODEL = "Xenova/all-MiniLM-L6-v2";
-
-const PDF_FOLDER = "papers/";
-
-const PDF_FILES = [
-  "science-e-2026-mar.pdf",
-  "science-e-2025-mar.pdf",
-  "science-e-2022-mar.pdf",
-  "science-e-2023-mar.pdf"
-];
-
-// Increment this whenever you change your PDF files
-// or the question extraction logic.
-
-const CACHE_VERSION = 2;
-
-const CACHE_KEY = "gseb_science_question_database_v2";
-
-const EMBEDDING_BATCH_SIZE = 1;
-
-
-// PDF.js configuration.
-
+<script>
 pdfjsLib.GlobalWorkerOptions.workerSrc =
   "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
+/* ---------------- CONFIGURATION ---------------- */
 
-// WASM configuration.
+const PAPERS = [
+  {
+    name:"March 2026",
+    file:"papers/science-e-2026-mar.pdf"
+  },
+  {
+    name:"March 2025",
+    file:"papers/science-e-2025-mar.pdf"
+  },
+  {
+    name:"March 2022",
+    file:"papers/science-e-2022-mar.pdf"
+  },
+  {
+    name:"March 2023",
+    file:"papers/science-e-2023-mar.pdf"
+  }
+];
 
-env.backends.onnx.wasm.numThreads = 1;
-env.backends.onnx.wasm.proxy = false;
+const CACHE_KEY = "gseb_science_question_database_v3";
+const CACHE_VERSION = 3;
 
+/*
+  Increment CACHE_VERSION whenever you change the
+  extraction logic or replace the PDF files.
+*/
 
-// ==========================================
-// 3. STATE
-// ==========================================
+/* ---------------- STATE ---------------- */
 
-let extractor = null;
-
+let questions = [];
+let currentQuestion = null;
 let ocrWorker = null;
+let isProcessing = false;
 
-let loadedQuestions = [];
-
-let lastRandomIndex = -1;
-
-let isReady = false;
-
-let storageAvailable = true;
-
-
-// ==========================================
-// 4. DOM
-// ==========================================
+/* ---------------- ELEMENTS ---------------- */
 
 const $ = id => document.getElementById(id);
 
-const statusEl = $("status");
-
-const statusDot = $("statusDot");
-
-const statusDetail = $("statusDetail");
-
-const progressBar = $("progressBar");
-
-const progressText = $("progressText");
-
-const searchBtn = $("searchBtn");
-
-const randomBtn = $("randomBtn");
-
-const clearBtn = $("clearBtn");
-
-const resultsEl = $("results");
-
-
-// ==========================================
-// 5. UI UTILITIES
-// ==========================================
-
-function status(message, type = "active") {
-
-  statusEl.textContent = message;
-
-  statusDot.className = "status-dot " + type;
-
+function setStatus(message) {
+  $("status").textContent = message;
 }
 
-function progress(value, detail = "") {
-
-  const percent = Math.max(
-    0,
-    Math.min(100, value)
-  );
-
-  progressBar.style.width = percent + "%";
-
-  progressText.textContent = Math.round(percent) + "%";
-
-  statusDetail.textContent = detail;
-
+function setProgress(value) {
+  $("progress").style.width =
+    Math.max(0, Math.min(100, value)) + "%";
 }
 
 function updateStats() {
+  $("totalQuestions").textContent = questions.length;
+  $("paperCount").textContent =
+    new Set(questions.map(q => q.paper)).size;
 
-  $("questionCount").textContent =
-    loadedQuestions.length.toLocaleString();
-
-  const files = new Set(
-    loadedQuestions.map(q => q.file)
-  );
-
-  $("paperCount").textContent = files.size;
-
+  $("checkButton").disabled = questions.length === 0;
+  $("randomButton").disabled = questions.length === 0;
+  $("nextButton").disabled = questions.length === 0;
 }
 
-function setReady(value) {
+function updatePaperList() {
+  const container = $("paperList");
+  container.innerHTML = "";
 
-  isReady = value;
+  for (const paper of PAPERS) {
+    const count = questions.filter(
+      q => q.paper === paper.name
+    ).length;
 
-  searchBtn.disabled = !value;
+    const div = document.createElement("div");
+    div.className = "paper-item";
 
-  randomBtn.disabled = !value;
+    const name = document.createElement("span");
+    name.textContent = paper.name;
 
-  $("searchBtnText").textContent =
-    value ? "Check Question →" : "Preparing AI...";
+    const number = document.createElement("strong");
+    number.textContent = count + " questions";
 
+    div.append(name, number);
+    container.appendChild(div);
+  }
 }
 
-function escapeHTML(value) {
-
-  return String(value).replace(/[&<>"']/g, c => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[c]);
-
-}
-
-
-// ==========================================
-// 6. TEXT UTILITIES
-// ==========================================
-
-function normalize(text) {
-
-  return text
-    .toLowerCase()
-    .replace(/don't|dont/g, "do not")
-    .replace(/doesn't|doesnt/g, "does not")
-    .replace(/isn't|isnt/g, "is not")
-    .replace(/aren't|arent/g, "are not")
-    .replace(/[^a-z0-9\s]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-
-}
-
-function withoutNumbers(text) {
-
-  return normalize(text).replace(
-    /\b\d+(\.\d+)?\b/g,
-    "#"
-  );
-
-}
-
-function getYear(filename) {
-
-  const year =
-    filename.match(/20\d{2}/)?.[0] || "Unknown";
-
-  const months = {
-    jan: "January",
-    feb: "February",
-    mar: "March",
-    apr: "April",
-    may: "May",
-    jun: "June",
-    jul: "July",
-    aug: "August",
-    sep: "September",
-    oct: "October",
-    nov: "November",
-    dec: "December"
-  };
-
-  const lower = filename.toLowerCase();
-
-  const month = Object.entries(months)
-    .find(([key]) => lower.includes(key))?.[1];
-
-  return month ? `${month} ${year}` : year;
-
-}
-
-
-// ==========================================
-// 7. LOCAL STORAGE
-// ==========================================
+/* ---------------- CACHE ---------------- */
 
 function readCache() {
-
   try {
+    const saved = localStorage.getItem(CACHE_KEY);
 
-    const raw = localStorage.getItem(CACHE_KEY);
+    if (!saved) return null;
 
-    if (!raw) {
-
-      return {
-        version: CACHE_VERSION,
-        files: {}
-      };
-
-    }
-
-    const data = JSON.parse(raw);
+    const data = JSON.parse(saved);
 
     if (
       data.version !== CACHE_VERSION ||
-      !data.files ||
-      typeof data.files !== "object"
+      !Array.isArray(data.questions)
     ) {
-
-      return {
-        version: CACHE_VERSION,
-        files: {}
-      };
-
+      return null;
     }
 
     return data;
-
   } catch (error) {
-
     console.warn("Cache read failed:", error);
-
-    return {
-      version: CACHE_VERSION,
-      files: {}
-    };
-
+    return null;
   }
-
 }
-
-
-let database = readCache();
-
 
 function saveCache() {
-
   try {
-
     localStorage.setItem(
       CACHE_KEY,
-      JSON.stringify(database)
+      JSON.stringify({
+        version:CACHE_VERSION,
+        questions:questions,
+        savedAt:Date.now()
+      })
     );
 
-    storageAvailable = true;
-
-    $("cacheInfo").textContent =
-      "✓ Questions successfully saved on this device.";
-
+    $("cacheStatus").textContent = "Yes";
     return true;
-
   } catch (error) {
-
-    storageAvailable = false;
-
-    console.warn("Local storage failed:", error);
-
-    $("cacheInfo").textContent =
-      "Storage limit reached. Current questions remain usable, but some may not persist.";
-
+    console.warn("Could not save cache:", error);
+    $("cacheStatus").textContent = "No";
+    setStatus(
+      "Questions loaded, but browser storage is full or unavailable."
+    );
     return false;
+  }
+}
 
+/* ---------------- TEXT CLEANING ---------------- */
+
+function cleanLine(line) {
+  return line
+    .replace(/\u00a0/g, " ")
+    .replace(/[ \t]+/g, " ")
+    .trim();
+}
+
+function isNoiseLine(line) {
+  const text = line.trim();
+
+  if (!text) return true;
+
+  // Ignore website URLs and email addresses.
+  if (/https?:\/\/|www\.|[\w.-]+@[\w.-]+\.\w+/i.test(text)) {
+    return true;
   }
 
-}
-
-
-function getCachedFiles() {
-
-  return Object.keys(database.files);
-
-}
-
-
-function restoreCachedQuestions() {
-
-  loadedQuestions = [];
-
-  for (const file of PDF_FILES) {
-
-    const questions = database.files[file];
-
-    if (!Array.isArray(questions)) continue;
-
-    for (const item of questions) {
-
-      if (!item || typeof item.question !== "string") {
-        continue;
-      }
-
-      loadedQuestions.push({
-
-        question: item.question,
-
-        page: Number(item.page) || 1,
-
-        year: item.year || getYear(file),
-
-        file
-
-      });
-
-    }
-
+  // Ignore page numbers and paper codes.
+  if (/^(RMU\d+|S\s*-\s*\d+|\d+\s*\(E\))$/i.test(text)) {
+    return true;
   }
 
-  updateStats();
+  // Ignore paper instructions and page headers.
+  const noisePatterns = [
+    /^instructions?\s*:?$/i,
+    /^this question paper contains/i,
+    /^time\s*:/i,
+    /^maximum marks/i,
+    /^answer any \w+/i,
+    /^answer the questions/i,
+    /^choose the correct option/i,
+    /^fill in the blanks/i,
+    /^state whether/i,
+    /^match the following/i,
+    /^section\s*[-:]?[a-d]/i,
+    /^general options are provided/i,
+    /^new sections should be written/i,
+    /^draw neat diagrams/i,
+    /^do not use calculators/i,
+    /^write in a clear/i,
+    /^the numbers to the right/i,
+    /^question number/i,
+    /^each question carries/i,
+    /^\[\s*\d+\s*\]$/,
+    /^\[\s*\d+\s*marks?\s*\]$/i,
+    /^p\.?\s*t\.?\s*o\.?$/i
+  ];
 
+  return noisePatterns.some(pattern => pattern.test(text));
 }
 
+/* ---------------- QUESTION DETECTION ---------------- */
 
-// ==========================================
-// 8. AI MODEL
-// ==========================================
+/*
+  Examples supported:
+  1) Question text
+  2. Question text
+  28) A) Alternative question
+  28) B) Alternative question
+  42 A) Alternative question
+  42 B) Alternative question
 
-async function loadAI() {
+  MCQ choices such as (A), (B), (C), (D)
+  are NOT treated as new questions.
+*/
 
-  status("Loading MiniLM AI model...");
+function detectQuestionStart(line) {
+  const text = cleanLine(line);
 
-  statusDetail.textContent =
-    "First download can take some time";
-
-  extractor = await pipeline(
-    "feature-extraction",
-    MODEL,
-    {
-      device: "wasm",
-      dtype: "q8",
-
-      progress_callback: event => {
-
-        if (event.status === "progress") {
-
-          const percent = Math.round(
-            event.progress || 0
-          );
-
-          status(
-            `Downloading AI model: ${percent}%`
-          );
-
-          progress(percent, "Model download");
-
-        } else if (event.status) {
-
-          status("AI model: " + event.status);
-
-        }
-
-      }
-
-    }
+  const match = text.match(
+    /^(\d{1,2})\s*[\).]\s*(?:([AB])\s*[\).]\s*)?(.*)$/i
   );
 
-  status("AI model loaded successfully.", "success");
+  if (!match) return null;
 
+  const number = Number(match[1]);
+
+  if (number < 1 || number > 60) return null;
+
+  return {
+    number,
+    alternative:match[2] ? match[2].toUpperCase() : "",
+    text:match[3] || ""
+  };
 }
 
-
-// ==========================================
-// 9. EMBEDDINGS
-// ==========================================
-
-async function getEmbedding(text) {
-
-  const output = await extractor(
-    text,
-    {
-      pooling: "mean",
-      normalize: true
-    }
-  );
-
-  return new Float32Array(output.data);
-
-}
-
-
-function cosineSimilarity(a, b) {
-
-  let dot = 0;
-
-  let normA = 0;
-
-  let normB = 0;
-
-  const length = Math.min(a.length, b.length);
-
-  for (let i = 0; i < length; i++) {
-
-    dot += a[i] * b[i];
-
-    normA += a[i] * a[i];
-
-    normB += b[i] * b[i];
-
-  }
-
-  if (!normA || !normB) return 0;
-
-  return dot / (
-    Math.sqrt(normA) * Math.sqrt(normB)
-  );
-
-}
-
-
-// ==========================================
-// 10. OCR
-// ==========================================
-
-async function getOCRWorker() {
-
-  if (!ocrWorker) {
-
-    status("Initializing OCR engine...");
-
-    ocrWorker = await Tesseract.createWorker("eng");
-
-  }
-
-  return ocrWorker;
-
-}
-
-
-async function runOCR(pdf, pageNum) {
-
-  const page = await pdf.getPage(pageNum);
-
-  const viewport = page.getViewport({
-    scale: 1.1
-  });
-
-  const canvas = document.createElement("canvas");
-
-  const ctx = canvas.getContext("2d", {
-    alpha: false
-  });
-
-  canvas.width = Math.ceil(viewport.width);
-
-  canvas.height = Math.ceil(viewport.height);
-
-  try {
-
-    await page.render({
-      canvasContext: ctx,
-      viewport
-    }).promise;
-
-    const worker = await getOCRWorker();
-
-    const result = await worker.recognize(canvas);
-
-    return result.data.text;
-
-  } finally {
-
-    // Release canvas memory immediately.
-
-    canvas.width = 0;
-
-    canvas.height = 0;
-
-    page.cleanup();
-
-  }
-
-}
-
-
-// ==========================================
-// 11. PDF TEXT EXTRACTION
-// ==========================================
-
-async function extractPageText(pdf, pageNum) {
-
-  const page = await pdf.getPage(pageNum);
-
-  try {
-
-    const content = await page.getTextContent();
-
-    let text = "";
-
-    for (const item of content.items) {
-
-      if (!item.str) continue;
-
-      text += item.str;
-
-      text += item.hasEOL ? "\n" : " ";
-
-    }
-
-    // OCR only when selectable text is insufficient.
-
-    if (text.replace(/\s/g, "").length < 35) {
-
-      status(`OCR processing page ${pageNum}...`);
-
-      text = await runOCR(pdf, pageNum);
-
-    }
-
-    return text;
-
-  } finally {
-
-    page.cleanup();
-
-  }
-
-}
-
-
-// ==========================================
-// 12. QUESTION EXTRACTION
-// ==========================================
-
-function splitQuestions(text) {
-
-  const lines = text
+/*
+  Lines such as:
+  (A) Option one
+  (B) Option two
+
+  and:
+  i) First sub-question
+  ii) Second sub-question
+
+  stay inside the current question.
+*/
+
+function parseQuestionsFromOCR(ocrText, paperName, pageNumber) {
+  const lines = ocrText
     .replace(/\r/g, "\n")
     .split("\n")
-    .map(line => line.trim())
+    .map(cleanLine)
     .filter(Boolean);
 
-  const questions = [];
+  const result = [];
 
-  let current = [];
+  let current = null;
+  let foundQuestionOnPage = false;
 
-  const startPattern =
-    /^(?:(?:question|q)\s*\.?\s*)?\d{1,2}\s*[\).:\]]\s+\S/i;
+  function saveCurrent() {
+    if (!current) return;
+
+    const fullText = current.lines
+      .join("\n")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
+
+    const normalized = fullText
+      .replace(/\s+/g, " ")
+      .trim();
+
+    if (
+      normalized.length >= 18 &&
+      /[a-zA-Z]{3,}/i.test(normalized)
+    ) {
+      result.push({
+        id:
+          paperName + "_" +
+          current.number +
+          current.alternative +
+          "_p" + pageNumber,
+
+        number:current.number,
+        alternative:current.alternative,
+        paper:paperName,
+        page:pageNumber,
+        text:fullText
+      });
+    }
+
+    current = null;
+  }
 
   for (const line of lines) {
+    if (isNoiseLine(line)) continue;
 
-    if (startPattern.test(line)) {
+    const start = detectQuestionStart(line);
 
-      if (current.length) {
+    if (start) {
+      foundQuestionOnPage = true;
+      saveCurrent();
 
-        questions.push(current.join(" "));
+      current = {
+        number:start.number,
+        alternative:start.alternative,
+        lines:[
+          start.number + ")" +
+          (start.alternative ? " " + start.alternative + ")" : "") +
+          (start.text ? " " + start.text : "")
+        ]
+      };
 
-      }
-
-      current = [line];
-
-    } else if (current.length) {
-
-      current.push(line);
-
+      continue;
     }
 
+    if (current) {
+      current.lines.push(line);
+    }
   }
 
-  if (current.length) {
+  saveCurrent();
 
-    questions.push(current.join(" "));
-
-  }
-
-  if (questions.length === 0) {
-
-    return lines.filter(line =>
-      line.length >= 30 &&
-      /[a-z]{3,}/i.test(line)
-    );
-
-  }
-
-  return questions.filter(q =>
-    q.length >= 20 &&
-    /[a-z]{3,}/i.test(q)
-  );
-
+  return result;
 }
 
+/* ---------------- OCR ---------------- */
 
-// ==========================================
-// 13. PROCESS ONE PDF
-// ==========================================
+async function createOCRWorker() {
+  if (ocrWorker) return ocrWorker;
 
-async function processPDF(file) {
+  setStatus("Starting OCR engine...");
 
-  const year = getYear(file);
+  ocrWorker = await Tesseract.createWorker("eng", 1, {
+    logger: message => {
+      if (message.status === "recognizing text") {
+        setStatus(
+          "Reading scanned page... " +
+          Math.round((message.progress || 0) * 100) +
+          "%"
+        );
+      }
+    }
+  });
+
+  return ocrWorker;
+}
+
+async function recognizeCanvas(canvas) {
+  const worker = await createOCRWorker();
+
+  const result = await worker.recognize(canvas);
+
+  return result.data.text || "";
+}
+
+/* ---------------- PDF PROCESSING ---------------- */
+
+async function processPaper(paper, paperIndex) {
+  setStatus("Opening " + paper.name + "...");
 
   let pdf = null;
-
-  let pageQuestions = [];
-
-  try {
-
-    status(`Opening ${file}...`);
-
-    pdf = await pdfjsLib.getDocument({
-      url: PDF_FOLDER + file
-    }).promise;
-
-    for (
-      let pageNum = 1;
-      pageNum <= pdf.numPages;
-      pageNum++
-    ) {
-
-      status(
-        `Extracting ${year}: page ${pageNum}/${pdf.numPages}`
-      );
-
-      progress(
-        (pageNum / pdf.numPages) * 100,
-        `${file} · Page ${pageNum}/${pdf.numPages}`
-      );
-
-      const text = await extractPageText(
-        pdf,
-        pageNum
-      );
-
-      const questions = splitQuestions(text);
-
-      for (const question of questions) {
-
-        pageQuestions.push({
-
-          question,
-
-          page: pageNum,
-
-          year,
-
-          file
-
-        });
-
-      }
-
-    }
-
-    // Save only extracted text and metadata.
-    // Embeddings are generated separately.
-
-    database.files[file] = pageQuestions.map(item => ({
-
-      question: item.question,
-
-      page: item.page,
-
-      year: item.year
-
-    }));
-
-    // Save immediately after each paper finishes.
-
-    saveCache();
-
-    loadedQuestions.push(...pageQuestions);
-
-    updateStats();
-
-    addPaperPill(
-      `${year}: ${pageQuestions.length} questions`,
-      false
-    );
-
-    status(`${year} processed successfully.`, "success");
-
-  } catch (error) {
-
-    console.error("PDF processing error:", file, error);
-
-    addPaperPill(`${file}: failed`, false, true);
-
-    status(
-      `Could not process ${file}: ${error.message}`,
-      "error"
-    );
-
-  } finally {
-
-    if (pdf) {
-
-      try {
-
-        await pdf.destroy();
-
-      } catch (error) {
-
-        console.warn("PDF cleanup:", error);
-
-      }
-
-    }
-
-  }
-
-}
-
-
-// ==========================================
-// 14. OCR CLEANUP
-// ==========================================
-
-async function terminateOCR() {
-
-  if (!ocrWorker) return;
+  let paperQuestions = [];
 
   try {
-
-    await ocrWorker.terminate();
-
-  } catch (error) {
-
-    console.warn("OCR cleanup failed:", error);
-
-  }
-
-  ocrWorker = null;
-
-}
-
-
-// ==========================================
-// 15. PAPER PILL UI
-// ==========================================
-
-function addPaperPill(text, cached = false, failed = false) {
-
-  const pill = document.createElement("span");
-
-  pill.className =
-    "pill" +
-    (cached ? " cached" : "") +
-    (failed ? " failed" : "");
-
-  pill.textContent = text;
-
-  $("papers").appendChild(pill);
-
-}
-
-
-// ==========================================
-// 16. LOAD PAPERS
-// ==========================================
-
-async function loadPapers() {
-
-  $("papers").innerHTML = "";
-
-  restoreCachedQuestions();
-
-  const cachedFiles = getCachedFiles();
-
-  let missingFiles = PDF_FILES.filter(file =>
-    !Array.isArray(database.files[file])
-  );
-
-  // Show cached papers.
-
-  for (const file of PDF_FILES) {
-
-    if (Array.isArray(database.files[file])) {
-
-      const count = database.files[file].length;
-
-      addPaperPill(
-        `${getYear(file)}: ${count} questions · Saved`,
-        true
-      );
-
-    }
-
-  }
-
-  if (missingFiles.length === 0) {
-
-    status("All papers loaded from local storage.", "success");
-
-    progress(100, "Using saved question database");
-
-    return;
-
-  }
-
-  status(
-    loadedQuestions.length
-      ? "Processing papers not found in cache..."
-      : "Scanning PDF papers..."
-  );
-
-  for (let i = 0; i < missingFiles.length; i++) {
-
-    const file = missingFiles[i];
-
-    status(
-      `Processing paper ${i + 1}/${missingFiles.length}: ${file}`
-    );
-
-    await processPDF(file);
-
-    // Give the browser time to update its interface.
-
-    await new Promise(resolve =>
-      setTimeout(resolve, 80)
-    );
-
-  }
-
-  await terminateOCR();
-
-  restoreCachedQuestions();
-
-  updateStats();
-
-}
-
-
-// ==========================================
-// 17. INDEX QUESTIONS
-// ==========================================
-
-async function indexQuestions() {
-
-  const total = loadedQuestions.length;
-
-  if (!total) {
-
-    throw new Error(
-      "No questions found. Check your PDFs."
-    );
-
-  }
-
-  for (
-    let i = 0;
-    i < total;
-    i += EMBEDDING_BATCH_SIZE
-  ) {
-
-    const item = loadedQuestions[i];
-
-    status(
-      `AI indexing: ${i + 1}/${total}`
-    );
-
-    item.normalized = normalize(item.question);
-
-    item.noNumbers = withoutNumbers(item.question);
-
-    item.embedding = await getEmbedding(
-      item.question
-    );
-
-    progress(
-      ((i + 1) / total) * 100,
-      `AI indexing ${i + 1}/${total}`
-    );
-
-    // Yield to iOS browser rendering.
-
-    await new Promise(resolve =>
-      setTimeout(resolve, 20)
-    );
-
-  }
-
-}
-
-
-// ==========================================
-// 18. RANDOM QUESTION
-// ==========================================
-
-function generateRandomQuestion() {
-
-  if (!loadedQuestions.length) return;
-
-  let index = Math.floor(
-    Math.random() * loadedQuestions.length
-  );
-
-  // Avoid repeating the previous question
-  // when there is more than one question.
-
-  if (
-    loadedQuestions.length > 1 &&
-    index === lastRandomIndex
-  ) {
-
-    index = (index + 1) % loadedQuestions.length;
-
-  }
-
-  lastRandomIndex = index;
-
-  const item = loadedQuestions[index];
-
-  $("randomQuestion").textContent =
-    item.question;
-
-  $("randomYear").textContent =
-    item.year;
-
-  $("randomMeta").textContent =
-    `Page ${item.page} · ${item.file}`;
-
-  $("randomCard").classList.remove("show");
-
-  // Restart the animation.
-
-  void $("randomCard").offsetWidth;
-
-  $("randomCard").classList.add("show");
-
-}
-
-
-// ==========================================
-// 19. SEARCH
-// ==========================================
-
-async function searchQuestion() {
-
-  if (!isReady) return;
-
-  const query = $("query").value.trim();
-
-  resultsEl.innerHTML = "";
-
-  if (query.length < 5) {
-
-    resultsEl.textContent =
-      "Please enter a question with at least 5 characters.";
-
-    return;
-
-  }
-
-  searchBtn.disabled = true;
-
-  try {
-
-    status("Understanding your question...");
-
-    const queryNormalized = normalize(query);
-
-    const queryWithoutNumbers = withoutNumbers(query);
-
-    const queryEmbedding = await getEmbedding(query);
-
-    const matches = [];
-
-    for (const item of loadedQuestions) {
-
-      const similarity = cosineSimilarity(
-        queryEmbedding,
-        item.embedding
-      );
-
-      const exact =
-        queryNormalized === item.normalized;
-
-      const numerical =
-        queryWithoutNumbers === item.noNumbers &&
-        /\d/.test(query);
-
-      matches.push({
-
-        ...item,
-
-        similarity,
-
-        exact,
-
-        numerical
-
-      });
-
-    }
-
-    matches.sort((a, b) => {
-
-      if (a.exact !== b.exact) {
-
-        return Number(b.exact) - Number(a.exact);
-
-      }
-
-      return b.similarity - a.similarity;
-
+    const loadingTask = pdfjsLib.getDocument({
+      url:paper.file,
+      disableAutoFetch:true,
+      disableStream:true
     });
 
-    displayResults(matches.slice(0, 5));
+    pdf = await loadingTask.promise;
 
-    status(
-      `Compared your question with ${matches.length} questions.`,
-      "success"
-    );
+    for (
+      let pageNumber = 1;
+      pageNumber <= pdf.numPages;
+      pageNumber++
+    ) {
+      setStatus(
+        paper.name +
+        ": processing page " +
+        pageNumber +
+        " of " +
+        pdf.numPages
+      );
 
-  } catch (error) {
+      $("processedPages").textContent =
+        Number($("processedPages").textContent) + 1;
 
-    console.error(error);
+      const page = await pdf.getPage(pageNumber);
 
-    status(
-      "Search failed: " + error.message,
-      "error"
-    );
+      // Moderate scale to control mobile memory usage.
+      const viewport = page.getViewport({ scale:1.35 });
 
-  } finally {
+      const canvas = document.createElement("canvas");
+      const context = canvas.getContext("2d", {
+        willReadFrequently:true
+      });
 
-    searchBtn.disabled = false;
+      canvas.width = Math.ceil(viewport.width);
+      canvas.height = Math.ceil(viewport.height);
 
-  }
+      await page.render({
+        canvasContext:context,
+        viewport:viewport
+      }).promise;
 
-}
+      /*
+        OCR is used on every page because these papers
+        may contain selectable headers alongside scanned
+        question content.
+      */
 
+      let text = "";
 
-// ==========================================
-// 20. DISPLAY RESULTS
-// ==========================================
+      try {
+        text = await recognizeCanvas(canvas);
+      } finally {
+        // Release the large image as soon as OCR finishes.
+        canvas.width = 0;
+        canvas.height = 0;
+        page.cleanup();
+      }
 
-function displayResults(matches) {
+      const extracted = parseQuestionsFromOCR(
+        text,
+        paper.name,
+        pageNumber
+      );
 
-  resultsEl.innerHTML = "";
+      paperQuestions.push(...extracted);
 
-  const relevant = matches.filter(item =>
-    item.exact ||
-    item.numerical ||
-    item.similarity >= 0.48
-  );
+      $("totalQuestions").textContent =
+        questions.length + paperQuestions.length;
 
-  if (!relevant.length) {
+      setProgress(
+        ((paperIndex + pageNumber / pdf.numPages) /
+          PAPERS.length) * 100
+      );
 
-    resultsEl.innerHTML = `
-      <div class="result none">
-        <h3>No strong match found</h3>
-        No sufficiently similar individual question
-        was identified in the loaded papers.
-      </div>
-    `;
-
-    return;
-
-  }
-
-  for (const item of relevant) {
-
-    let type;
-
-    let css;
-
-    if (item.exact) {
-
-      type = "Exact text match";
-
-      css = "strong";
-
-    } else if (item.numerical) {
-
-      type = "Same wording, different numbers";
-
-      css = "possible";
-
-    } else if (item.similarity >= 0.72) {
-
-      type = "Strong semantic match";
-
-      css = "strong";
-
-    } else if (item.similarity >= 0.60) {
-
-      type = "Possible semantic match";
-
-      css = "possible";
-
-    } else {
-
-      type = "Weak semantic match";
-
-      css = "weak";
-
+      // Allow the browser to update the screen.
+      await new Promise(resolve => setTimeout(resolve, 0));
     }
 
-    const percent = Math.round(
-      item.similarity * 100
-    );
+    return paperQuestions;
 
-    const div = document.createElement("div");
-
-    div.className = `result ${css}`;
-
-    div.innerHTML = `
-
-      <h3>${escapeHTML(type)}</h3>
-
-      <span class="tag">
-        GSEB ${escapeHTML(item.year)}
-      </span>
-
-      <span class="tag">
-        Page ${item.page}
-      </span>
-
-      <span class="tag">
-        ${percent}% similarity
-      </span>
-
-      <div class="original">
-
-        <strong>Original paper question:</strong>
-
-        <p>${escapeHTML(item.question)}</p>
-
-      </div>
-
-      <p class="small">
-        File: ${escapeHTML(item.file)}
-      </p>
-
-    `;
-
-    resultsEl.appendChild(div);
-
+  } finally {
+    if (pdf) {
+      await pdf.destroy();
+    }
   }
-
 }
 
+/* ---------------- LOAD DATABASE ---------------- */
 
-// ==========================================
-// 21. CLEAR SAVED QUESTIONS
-// ==========================================
+async function loadPapers(forceReload = false) {
+  if (isProcessing) return;
 
-function clearSavedQuestions() {
+  isProcessing = true;
 
+  $("reloadButton").disabled = true;
+  $("clearButton").disabled = true;
+
+  try {
+    const cache = forceReload ? null : readCache();
+
+    if (cache && cache.questions.length) {
+      questions = cache.questions;
+
+      $("cacheStatus").textContent = "Yes";
+      setProgress(100);
+      setStatus("Restored saved questions from this device.");
+
+      updateStats();
+      updatePaperList();
+
+      return;
+    }
+
+    questions = [];
+    $("processedPages").textContent = "0";
+    $("cacheStatus").textContent = "No";
+
+    for (let i = 0; i < PAPERS.length; i++) {
+      const paper = PAPERS[i];
+
+      let extracted = [];
+
+      try {
+        extracted = await processPaper(paper, i);
+
+        questions.push(...extracted);
+
+        // Save after every PDF to protect progress.
+        saveCache();
+
+        updateStats();
+        updatePaperList();
+
+      } catch (error) {
+        console.error("Paper failed:", paper.name, error);
+
+        setStatus(
+          "Could not process " + paper.name +
+          ". Check that the PDF exists in the papers folder."
+        );
+      }
+    }
+
+    if (questions.length) {
+      saveCache();
+
+      setStatus(
+        "Application ready. Extracted " +
+        questions.length +
+        " questions."
+      );
+    } else {
+      setStatus(
+        "No questions extracted. Check the PDF paths and OCR output."
+      );
+    }
+
+    updateStats();
+    updatePaperList();
+
+  } catch (error) {
+    console.error(error);
+    setStatus("Error: " + error.message);
+
+  } finally {
+    if (ocrWorker) {
+      await ocrWorker.terminate();
+      ocrWorker = null;
+    }
+
+    isProcessing = false;
+
+    $("reloadButton").disabled = false;
+    $("clearButton").disabled = false;
+  }
+}
+
+/* ---------------- RANDOM QUESTION ---------------- */
+
+function showRandomQuestion() {
+  if (!questions.length) return;
+
+  const randomIndex = Math.floor(
+    Math.random() * questions.length
+  );
+
+  currentQuestion = questions[randomIndex];
+
+  const box = $("randomQuestion");
+  box.classList.remove("hidden");
+
+  box.innerHTML = "";
+
+  const meta = document.createElement("div");
+  meta.className = "question-meta";
+
+  meta.textContent =
+    currentQuestion.paper +
+    " • Question " +
+    currentQuestion.number +
+    (currentQuestion.alternative
+      ? " (" + currentQuestion.alternative + ")"
+      : "") +
+    " • Page " +
+    currentQuestion.page;
+
+  const content = document.createElement("div");
+  content.textContent = currentQuestion.text;
+
+  box.append(meta, content);
+}
+
+$("randomButton").addEventListener(
+  "click",
+  showRandomQuestion
+);
+
+$("nextButton").addEventListener(
+  "click",
+  showRandomQuestion
+);
+
+/* ---------------- QUESTION COMPARISON ---------------- */
+
+/*
+  This lightweight comparison uses word overlap.
+  It does not require downloading an AI model.
+  It gives a similarity estimate, not a guaranteed
+  assessment of correctness.
+*/
+
+function normalizeText(text) {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, " ")
+    .split(/\s+/)
+    .filter(word => word.length > 2);
+}
+
+function compareAnswers(userAnswer, databaseQuestion) {
+  const userWords = new Set(normalizeText(userAnswer));
+  const questionWords = new Set(normalizeText(databaseQuestion));
+
+  if (!userWords.size || !questionWords.size) return 0;
+
+  let matches = 0;
+
+  for (const word of userWords) {
+    if (questionWords.has(word)) matches++;
+  }
+
+  return Math.round(
+    (matches / Math.max(userWords.size, 1)) * 100
+  );
+}
+
+$("checkButton").addEventListener("click", () => {
+  const answer = $("answerInput").value.trim();
+
+  if (!answer) {
+    $("checkResult").classList.remove("hidden");
+    $("checkResult").textContent = "Please enter an answer.";
+    return;
+  }
+
+  if (!questions.length) return;
+
+  let best = null;
+  let bestScore = -1;
+
+  for (const question of questions) {
+    const score = compareAnswers(answer, question.text);
+
+    if (score > bestScore) {
+      bestScore = score;
+      best = question;
+    }
+  }
+
+  const result = $("checkResult");
+  result.classList.remove("hidden");
+
+  result.innerHTML = "";
+
+  const heading = document.createElement("strong");
+  heading.textContent = "Closest matching question";
+
+  const details = document.createElement("p");
+  details.textContent =
+    best.paper +
+    " • Question " +
+    best.number +
+    " • Page " +
+    best.page;
+
+  const score = document.createElement("p");
+  score.textContent =
+    "Word overlap: " + bestScore + "%";
+
+  const note = document.createElement("p");
+  note.textContent =
+    "This is a text similarity estimate, not an evaluation of whether your answer is scientifically correct.";
+
+  result.append(heading, details, score, note);
+});
+
+/* ---------------- STORAGE CONTROLS ---------------- */
+
+$("clearButton").addEventListener("click", () => {
   const confirmed = confirm(
-    "Delete all saved GSEB question data from this device? Your PDF files will not be affected."
+    "Delete saved questions from this device? The PDFs will be processed again next time."
   );
 
   if (!confirmed) return;
 
-  try {
+  localStorage.removeItem(CACHE_KEY);
 
-    localStorage.removeItem(CACHE_KEY);
+  $("cacheStatus").textContent = "No";
 
-    database = {
-      version: CACHE_VERSION,
-      files: {}
-    };
-
-    storageAvailable = true;
-
-    $("cacheInfo").textContent =
-      "Saved question database cleared. Currently loaded questions remain available until reload.";
-
-    status(
-      "Saved question cache cleared.",
-      "success"
-    );
-
-    progress(100, "Cache cleared");
-
-    // Keep the current in-memory questions usable.
-    // On the next reload, PDFs will be scanned again.
-
-  } catch (error) {
-
-    console.error(error);
-
-    status(
-      "Could not clear storage: " + error.message,
-      "error"
-    );
-
-  }
-
-}
-
-
-// ==========================================
-// 22. INITIALIZE
-// ==========================================
-
-async function startApp() {
-
-  setReady(false);
-
-  try {
-
-    // Step 1: Restore cached questions or scan PDFs.
-    // Do this BEFORE loading the AI model.
-    // This avoids holding OCR and model memory together.
-
-    await loadPapers();
-
-    if (!loadedQuestions.length) {
-
-      throw new Error(
-        "No questions extracted from your papers."
-      );
-
-    }
-
-    // Step 2: OCR is no longer needed.
-
-    await terminateOCR();
-
-    // Step 3: Load AI.
-
-    await loadAI();
-
-    // Step 4: Generate embeddings one at a time.
-
-    await indexQuestions();
-
-    // Step 5: Ready.
-
-    updateStats();
-
-    setReady(true);
-
-    status(
-      `Ready! ${loadedQuestions.length} questions indexed.`,
-      "success"
-    );
-
-    progress(100, "Application ready");
-
-  } catch (error) {
-
-    console.error("Initialization error:", error);
-
-    await terminateOCR();
-
-    status(
-      "Initialization failed: " + error.message,
-      "error"
-    );
-
-    $("searchBtnText").textContent = "Initialization failed";
-
-  }
-
-}
-
-
-// ==========================================
-// 23. EVENT LISTENERS
-// ==========================================
-
-searchBtn.addEventListener(
-  "click",
-  searchQuestion
-);
-
-randomBtn.addEventListener(
-  "click",
-  generateRandomQuestion
-);
-
-$("anotherRandomBtn").addEventListener(
-  "click",
-  generateRandomQuestion
-);
-
-clearBtn.addEventListener(
-  "click",
-  clearSavedQuestions
-);
-
-$("query").addEventListener("keydown", event => {
-
-  if (
-    event.key === "Enter" &&
-    !event.shiftKey &&
-    !event.isComposing
-  ) {
-
-    event.preventDefault();
-
-    searchQuestion();
-
-  }
-
+  setStatus(
+    "Saved questions cleared. Reload papers to process them again."
+  );
 });
 
+$("reloadButton").addEventListener("click", () => {
+  loadPapers(true);
+});
 
-// Start application.
+/* ---------------- START ---------------- */
 
-startApp();
-
+(async function startApp() {
+  await loadPapers();
+})();
 </script>
-
 </body>
 </html>
