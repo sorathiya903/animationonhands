@@ -233,14 +233,28 @@ function parseYearFromFilename(filename) {
 }
 
 
+
 function normalizeText(str) {
 
   return str
     .toLowerCase()
+
+    // Normalize common contractions
+    .replace(/don't|dont/g, "do not")
+    .replace(/doesn't|doesnt/g, "does not")
+    .replace(/isn't|isnt/g, "is not")
+    .replace(/aren't|arent/g, "are not")
+    .replace(/can't|cant/g, "cannot")
+    .replace(/won't|wont/g, "will not")
+
+    // Remove punctuation
     .replace(/[^a-z0-9\s.]/g, " ")
+
+    // Clean spaces
     .replace(/\s+/g, " ")
     .trim();
 }
+
 
 
 function stripNumbers(str) {
@@ -450,12 +464,7 @@ function getSnippet(rawText, matchIndex, queryLen) {
     "...";
 
 }
-
-
-// ============================================
-// SIMILARITY MATCHING
-// ============================================
-
+  
 function getWordOverlapScore(queryNorm, paperNorm) {
 
   const stopWords = new Set([
@@ -463,24 +472,30 @@ function getWordOverlapScore(queryNorm, paperNorm) {
     "a", "an", "to", "and", "for",
     "with", "on", "how", "why",
     "explain", "write", "define",
-    "find", "calculate"
+    "find", "calculate", "do", "not",
+    "does", "are", "was", "were",
+    "describe", "give", "state",
+    "which", "can", "be", "it",
+    "show", "that", "this"
   ]);
 
   const qWords = [
     ...new Set(
-      queryNorm.split(" ").filter(
-        w => w.length > 2 && !stopWords.has(w)
-      )
+      queryNorm
+        .split(/\s+/)
+        .filter(w => w.length > 2 && !stopWords.has(w))
     )
   ];
 
   if (qWords.length === 0) return 0;
 
+  const paperWords = new Set(paperNorm.split(/\s+/));
+
   let hits = 0;
 
   for (const word of qWords) {
 
-    if (paperNorm.includes(word)) {
+    if (paperWords.has(word)) {
       hits++;
     }
 
