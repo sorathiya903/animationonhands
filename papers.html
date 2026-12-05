@@ -289,7 +289,7 @@ footer {
 </section>
 
 <section class="card">
-  <h2>Check your answer</h2>
+  <h2>Check is the question is asked</h2>
 
   <input
     id="answerInput"
@@ -299,7 +299,7 @@ footer {
 
   <div class="actions">
     <button class="primary full" id="checkButton" disabled>
-      Check answer
+      Check for question 
     </button>
   </div>
 
@@ -972,23 +972,26 @@ $("checkButton").addEventListener("click", () => {
   heading.textContent = "Closest matching question";
 
   const details = document.createElement("p");
-  details.textContent =
-    best.paper +
-    " • Question " +
-    best.number +
-    " • Page " +
-    best.page;
+details.textContent =
+  best.paper +
+  " • Question " +
+  best.number +
+  " • Page " +
+  best.page;
 
-  const score = document.createElement("p");
-  score.textContent =
-    "Word overlap: " + bestScore + "%";
+// Display the actual extracted question
+const questionText = document.createElement("div");
+questionText.className = "question";
+questionText.textContent = best.text;
 
-  const note = document.createElement("p");
-  note.textContent =
-    "This is a text similarity estimate, not an evaluation of whether your answer is scientifically correct.";
+const score = document.createElement("p");
+score.textContent = "Word overlap: " + bestScore + "%";
 
-  result.append(heading, details, score, note);
-});
+const note = document.createElement("p");
+note.textContent =
+  "This is a text similarity estimate, not an evaluation of whether your answer is scientifically correct.";
+
+result.append(heading, details, questionText, score, note);});
 
 /* ---------------- STORAGE CONTROLS ---------------- */
 
