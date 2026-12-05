@@ -1,252 +1,677 @@
-Here is the updated index.html with automatic year detection from the filename and built-in OCR fallback for scanned PDFs.
-Whenever you drop a new PDF into your root folder and add its filename to the PDF_FILES list, the app will:
-1. Automatically extract the Year & Session from the filename (e.g., science-e-2026-mar.pdf → March 2026, science-e-2024-jul.pdf → July 2024, or 2023.pdf → 2023) and display it prominently on the result badge.
-2. Auto-detect scanned PDFs: If a PDF has selectable text, it reads it instantly (PDF.js). If a PDF is a scanned image with zero selectable text, it automatically runs Tesseract.js OCR in the browser so you never have to pre-process scanned papers.
-html
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GSEB Class 10 Science PYQ Checker</title>
-  <!-- PDF.js for reading PDFs -->
-  <script src="https://cloudflare.com"></script>
-  <!-- Tesseract.js for automatic OCR on scanned PDFs -->
-  <script src="https://jsdelivr.net"></script>
-  <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { max-width: 780px; margin: 40px auto; padding: 0 20px; background: #f8fafc; color: #0f172a; }
-    .card { background: #ffffff; padding: 24px; border-radius: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
-    h1 { margin-top: 0; font-size: 1.5rem; color: #1e3a8a; }
-    p.sub { color: #475569; margin-top: -8px; font-size: 0.95rem; }
-    textarea { width: 100%; height: 115px; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem; resize: vertical; }
-    textarea:focus { outline: none; border-color: #2563eb; }
-    button { margin-top: 12px; background: #2563eb; color: #fff; border: none; padding: 12px 22px; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; }
-    button:disabled { background: #94a3b8; cursor: not-allowed; }
-    button:hover:not(:disabled) { background: #1d4ed8; }
-    #status { margin-top: 12px; font-size: 0.9rem; color: #475569; }
-    .papers-list { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
-    .pill { background: #e2e8f0; color: #334155; font-size: 0.8rem; padding: 4px 10px; border-radius: 999px; font-weight: 600; }
-    .result { margin-top: 18px; padding: 16px; border-radius: 8px; border-left: 5px solid; }
-    .exact { background: #ecfdf5; border-color: #10b981; }
-    .num-diff { background: #fffbeb; border-color: #f59e0b; }
-    .similar { background: #eff6ff; border-color: #3b82f6; }
-    .not-found { background: #fef2f2; border-color: #ef4444; }
-    .badge { display: inline-block; font-weight: 700; font-size: 0.9rem; margin-bottom: 6px; }
-    .year-tag { background: #0f172a; color: #fff; padding: 2px 8px; border-radius: 4px; font-size: 0.8rem; margin-left: 6px; }
-    .snippet { margin-top: 8px; padding: 10px; background: rgba(255,255,255,0.75); border-radius: 6px; font-size: 0.93rem; line-height: 1.5; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GSEB Class 10 Science PYQ Checker</title>
+
+<!-- PDF.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+<!-- Tesseract OCR -->
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
+<style>
+* {
+  box-sizing: border-box;
+  font-family: system-ui, sans-serif;
+}
+
+body {
+  max-width: 780px;
+  margin: 40px auto;
+  padding: 0 20px;
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+.card {
+  background: white;
+  padding: 24px;
+  border-radius: 12px;
+  box-shadow: 0 4px 14px rgba(0,0,0,.06);
+}
+
+h1 {
+  font-size: 1.5rem;
+  color: #1e3a8a;
+}
+
+.sub {
+  color: #475569;
+  font-size: .95rem;
+}
+
+textarea {
+  width: 100%;
+  height: 115px;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 1rem;
+  resize: vertical;
+}
+
+button {
+  margin-top: 12px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  padding: 12px 22px;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:disabled {
+  background: #94a3b8;
+  cursor: not-allowed;
+}
+
+#status {
+  margin-top: 12px;
+  color: #475569;
+}
+
+.papers-list {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pill {
+  background: #e2e8f0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: .8rem;
+}
+
+.result {
+  margin-top: 18px;
+  padding: 16px;
+  border-radius: 8px;
+  border-left: 5px solid;
+  overflow-wrap: anywhere;
+}
+
+.exact {
+  background: #ecfdf5;
+  border-color: #10b981;
+}
+
+.num-diff {
+  background: #fffbeb;
+  border-color: #f59e0b;
+}
+
+.similar {
+  background: #eff6ff;
+  border-color: #3b82f6;
+}
+
+.not-found {
+  background: #fef2f2;
+  border-color: #ef4444;
+}
+
+.badge {
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.year-tag {
+  background: #0f172a;
+  color: white;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: .8rem;
+  margin-left: 5px;
+}
+
+.snippet {
+  margin-top: 8px;
+  padding: 10px;
+  background: rgba(255,255,255,.75);
+  border-radius: 6px;
+  font-size: .93rem;
+  line-height: 1.5;
+}
+
+</style>
 </head>
+
 <body>
 
 <div class="card">
-  <h1>GSEB Class 10 Science — Board Question Checker</h1>
-  <p class="sub">Type or paste a Science question to check if it was asked in GSEB board exams (exact or with different numbers).</p>
 
-  <textarea id="queryInput" placeholder="Example: A current of 0.5 A is drawn by a filament of an electric bulb for 10 minutes. Find the amount of electric charge..."></textarea>
-  <button id="searchBtn" disabled>Loading Board Papers...</button>
-  <div id="status">Initializing...</div>
-  <div id="loadedPills" class="papers-list"></div>
+<h1>GSEB Class 10 Science — Board Question Checker</h1>
 
-  <div id="results"></div>
+<p class="sub">
+Type or paste a Science question to check whether
+it appeared in previous GSEB board examinations.
+</p>
+
+<textarea id="queryInput"
+placeholder="Paste your Science question here..."></textarea>
+
+<button id="searchBtn" disabled>
+Loading Board Papers...
+</button>
+
+<div id="status">Initializing...</div>
+
+<div id="loadedPills" class="papers-list"></div>
+
+<div id="results"></div>
+
 </div>
 
 <script>
-  // =========================================================================
-  // 1. JUST ADD YOUR PDF FILENAMES HERE (Include the year in the filename!)
-  // Examples: "science-e-2026-mar.pdf", "science-2025-mar.pdf", "2024-jul.pdf"
-  // =========================================================================
-  const PDF_FILES = [
-    "science-e-2026-mar.pdf"
-    // Add more PDFs in the root folder like this:
-    // "science-e-2025-mar.pdf",
-    // "science-e-2024-mar.pdf",
-    // "science-e-2023-mar.pdf"
-  ];
 
-  pdfjsLib.GlobalWorkerOptions.workerSrc =
-    "https://cloudflare.com";
+// ============================================
+// CONFIGURATION
+// ============================================
 
-  const loadedPapers = [];
+const PDF_FILES = [
+  "science-e-2026-mar.pdf",
+  "science-e-2025-mar.pdf",
+  "science-e-2024-jul.pdf",
+  "2023.pdf"
+];
 
-  // Automatically extract Year & Session (March/July/etc.) from the PDF filename
-  function parseYearFromFilename(filename) {
-    const lower = filename.toLowerCase();
-    const yearMatch = lower.match(/\b(20\d{2})\b/);
-    const year = yearMatch ? yearMatch[1] : "Unknown Year";
+// All PDFs are inside papers/
+const PDF_FOLDER = "papers/";
 
-    let session = "";
-    if (lower.includes("mar")) session = "March ";
-    else if (lower.includes("feb")) session = "February ";
-    else if (lower.includes("jul")) session = "July ";
-    else if (lower.includes("aug")) session = "August ";
-    else if (lower.includes("may")) session = "May ";
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
-    return `${session}${year}`.trim();
+const loadedPapers = [];
+
+
+// ============================================
+// HELPER FUNCTIONS
+// ============================================
+
+function parseYearFromFilename(filename) {
+
+  const lower = filename.toLowerCase();
+
+  const yearMatch = lower.match(/20\d{2}/);
+
+  const year = yearMatch
+    ? yearMatch[0]
+    : "Unknown Year";
+
+  const months = {
+    mar: "March",
+    feb: "February",
+    jul: "July",
+    aug: "August",
+    may: "May",
+    jan: "January",
+    apr: "April",
+    jun: "June",
+    sep: "September",
+    oct: "October",
+    nov: "November",
+    dec: "December"
+  };
+
+  let session = "";
+
+  for (const [key, value] of Object.entries(months)) {
+    if (lower.includes(key)) {
+      session = value;
+      break;
+    }
   }
 
-  function normalizeText(str) {
-    return str
-      .toLowerCase()
-      .replace(/[^a-z0-9\s.]/g, " ")
-      .replace(/\s+/g, " ")
-      .trim();
-  }
+  return session ? `${session} ${year}` : year;
+}
 
-  function stripNumbers(str) {
-    return normalizeText(str).replace(/\b\d+(\.\d+)?\b/g, "#");
-  }
 
-  // OCR fallback for scanned image PDFs (renders each PDF page to canvas & runs Tesseract)
-  async function runOCROnPDF(pdf, filename, statusEl) {
-    let ocrText = "";
-    const worker = await Tesseract.createWorker("eng");
+function normalizeText(str) {
+
+  return str
+    .toLowerCase()
+    .replace(/[^a-z0-9\s.]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+
+function stripNumbers(str) {
+
+  return normalizeText(str)
+    .replace(/\b\d+(\.\d+)?\b/g, "#");
+
+}
+
+
+function escapeHTML(str) {
+
+  return String(str).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+
+}
+
+
+// ============================================
+// OCR FUNCTION
+// ============================================
+
+async function runOCROnPDF(pdf, filename, statusEl) {
+
+  let ocrText = "";
+
+  const worker = await Tesseract.createWorker("eng");
+
+  try {
 
     for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
-      statusEl.textContent = `Scanned PDF detected (${filename}) — Running OCR on page ${pageNum}/${pdf.numPages}...`;
+
+      statusEl.textContent =
+        `Running OCR: ${filename} — Page ${pageNum}/${pdf.numPages}`;
+
       const page = await pdf.getPage(pageNum);
-      const viewport = page.getViewport({ scale: 2.0 });
+
+      const viewport = page.getViewport({ scale: 2 });
+
       const canvas = document.createElement("canvas");
+
       const ctx = canvas.getContext("2d");
+
       canvas.width = viewport.width;
       canvas.height = viewport.height;
 
-      await page.render({ canvasContext: ctx, viewport }).promise;
-      const { data: { text } } = await worker.recognize(canvas);
-      ocrText += " " + text;
+      await page.render({
+        canvasContext: ctx,
+        viewport
+      }).promise;
+
+      const result = await worker.recognize(canvas);
+
+      ocrText += " " + result.data.text;
+
     }
+
+  } finally {
 
     await worker.terminate();
-    return ocrText;
+
   }
 
-  async function initPDFs() {
-    const statusEl = document.getElementById("status");
-    const pillsEl = document.getElementById("loadedPills");
-    const btn = document.getElementById("searchBtn");
+  return ocrText;
 
-    for (const file of PDF_FILES) {
-      const examYear = parseYearFromFilename(file);
-      statusEl.textContent = `Reading ${file} (${examYear})...`;
+}
 
-      try {
-        const pdf = await pdfjsLib.getDocument(file).promise;
-        let fullText = "";
 
-        // First try fast direct text extraction
-        for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
-          const page = await pdf.getPage(pageNum);
-          const content = await page.getTextContent();
-          const pageText = content.items.map(item => item.str).join(" ");
-          fullText += " " + pageText;
-        }
+// ============================================
+// LOAD PDF PAPERS
+// ============================================
 
-        // If extracted text is almost empty, it's a scanned PDF -> automatically run OCR
-        const isScanned = fullText.replace(/\s+/g, "").length < 80;
-        if (isScanned) {
-          fullText = await runOCROnPDF(pdf, file, statusEl);
-        }
+async function initPDFs() {
 
-        loadedPapers.push({
+  const statusEl = document.getElementById("status");
+  const pillsEl = document.getElementById("loadedPills");
+  const btn = document.getElementById("searchBtn");
+
+  for (const file of PDF_FILES) {
+
+    const examYear = parseYearFromFilename(file);
+
+    const pdfPath = PDF_FOLDER + file;
+
+    statusEl.textContent = `Reading ${file} (${examYear})...`;
+
+    try {
+
+      const pdf = await pdfjsLib.getDocument(pdfPath).promise;
+
+      let fullText = "";
+
+      // Extract selectable PDF text
+
+      for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+
+        const page = await pdf.getPage(pageNum);
+
+        const content = await page.getTextContent();
+
+        const pageText = content.items
+          .map(item => item.str)
+          .join(" ");
+
+        fullText += " " + pageText;
+
+      }
+
+      // Detect scanned PDFs
+
+      const isScanned =
+        fullText.replace(/\s+/g, "").length < 80;
+
+      if (isScanned) {
+
+        fullText = await runOCROnPDF(
+          pdf,
           file,
-          examYear,
-          isScanned,
-          rawText: fullText.replace(/\s+/g, " ").trim(),
-          normText: normalizeText(fullText),
-          noNumText: stripNumbers(fullText)
-        });
+          statusEl
+        );
 
-        const pill = document.createElement("span");
-        pill.className = "pill";
-        pill.textContent = `${examYear}${isScanned ? " (Scanned OCR)" : ""}`;
-        pillsEl.appendChild(pill);
-
-      } catch (err) {
-        console.error(`Failed to load ${file}:`, err);
-        statusEl.innerHTML = `<span style="color:#dc2626;">Could not load <b>${file}</b>. Check the filename in your root folder and run via a local/web server.</span>`;
-      }
-    }
-
-    if (loadedPapers.length > 0) {
-      statusEl.textContent = `Ready! ${loadedPapers.length} GSEB Science board paper(s) loaded.`;
-      btn.disabled = false;
-      btn.textContent = "Check Question";
-    }
-  }
-
-  function getSnippet(rawText, matchIndex, queryLen) {
-    const start = Math.max(0, matchIndex - 60);
-    const end = Math.min(rawText.length, matchIndex + queryLen + 140);
-    return "..." + rawText.slice(start, end) + "...";
-  }
-
-  function getWordOverlapScore(queryNorm, paperNorm) {
-    const stopWords = new Set(["what","is","the","of","in","a","an","to","and","for","with","on","how","why","explain","write","define","find","calculate"]);
-    const qWords = [...new Set(queryNorm.split(" ").filter(w => w.length > 2 && !stopWords.has(w)))];
-    if (qWords.length === 0) return 0;
-
-    let hits = 0;
-    for (const w of qWords) {
-      if (paperNorm.includes(w)) hits++;
-    }
-    return hits / qWords.length;
-  }
-
-  function searchQuestion() {
-    const query = document.getElementById("queryInput").value.trim();
-    const resultsEl = document.getElementById("results");
-    resultsEl.innerHTML = "";
-
-    if (query.length < 10) {
-      resultsEl.innerHTML = `<div class="result not-found">Please enter a complete question (at least 10 characters).</div>`;
-      return;
-    }
-
-    const qNorm = normalizeText(query);
-    const qNoNum = stripNumbers(query);
-    const hasNumbers = /\d/.test(query);
-
-    let matchesHTML = "";
-
-    for (const paper of loadedPapers) {
-      // 1. Exact Match
-      const exactIdx = paper.normText.indexOf(qNorm);
-      if (exactIdx !== -1) {
-        matchesHTML += `
-          <div class="result exact">
-            <div class="badge" style="color:#047857;">✅ Asked Directly in Board Exam <span class="year-tag">GSEB ${paper.examYear}</span></div>
-            <div>This exact question appeared in the <strong>GSEB ${paper.examYear}</strong> Science paper.</div>
-            <div class="snippet"><strong>Paper Extract:</strong> ${getSnippet(paper.rawText, exactIdx, query.length)}</div>
-          </div>`;
-        continue;
       }
 
-      // 2. Same Numerical / Different Numbers
-      const noNumIdx = paper.noNumText.indexOf(qNoNum);
-      if (hasNumbers && noNumIdx !== -1) {
-        matchesHTML += `
-          <div class="result num-diff">
-            <div class="badge" style="color:#b45309;">🔢 Asked With Different Numbers <span class="year-tag">GSEB ${paper.examYear}</span></div>
-            <div>This exact numerical problem was asked in <strong>GSEB ${paper.examYear}</strong> with changed values.</div>
-            <div class="snippet"><strong>Original ${paper.examYear} Question:</strong> ${getSnippet(paper.rawText, noNumIdx, query.length)}</div>
-          </div>`;
-        continue;
-      }
+      const paper = {
 
-      // 3. Reworded / Similar Concept Match
-      const score = getWordOverlapScore(qNorm, paper.normText);
-Use code with caution.
-if (score >= 0.75) {
-matchesHTML +=  <div class="result similar"> <div class="badge" style="color:#1d4ed8;">📘 Similar Question Asked <span class="year-tag">GSEB ${paper.examYear}</span></div> <div>Closely related question found in <strong>GSEB ${paper.examYear}</strong> (${Math.round(score * 100)}% keyword match).</div> </div>;
+        file,
+        examYear,
+        isScanned,
+
+        rawText: fullText
+          .replace(/\s+/g, " ")
+          .trim(),
+
+        normText: normalizeText(fullText),
+
+        noNumText: stripNumbers(fullText)
+
+      };
+
+      loadedPapers.push(paper);
+
+      const pill = document.createElement("span");
+
+      pill.className = "pill";
+
+      pill.textContent =
+        `${examYear}${isScanned ? " (OCR)" : ""}`;
+
+      pillsEl.appendChild(pill);
+
+    } catch (err) {
+
+      console.error(`Failed to load ${file}:`, err);
+
+      const error = document.createElement("div");
+
+      error.style.color = "#dc2626";
+
+      error.textContent =
+        `Could not load ${file}. Check that it exists inside papers/ and that the server is running.`;
+
+      statusEl.appendChild(error);
+
+    }
+
+  }
+
+  if (loadedPapers.length > 0) {
+
+    statusEl.textContent =
+      `Ready! ${loadedPapers.length} GSEB Science paper(s) loaded.`;
+
+    btn.disabled = false;
+
+    btn.textContent = "Check Question";
+
+  } else {
+
+    statusEl.textContent =
+      "No papers could be loaded. Check your PDF files and folder paths.";
+
+  }
+
 }
+
+
+// ============================================
+// SNIPPET
+// ============================================
+
+function getSnippet(rawText, matchIndex, queryLen) {
+
+  const start = Math.max(0, matchIndex - 60);
+
+  const end = Math.min(
+    rawText.length,
+    matchIndex + queryLen + 140
+  );
+
+  return "..." +
+    rawText.slice(start, end) +
+    "...";
+
 }
-if (!matchesHTML) {
-matchesHTML =  <div class="result not-found"> <div class="badge" style="color:#b91c1c;">❌ Not Found in Loaded Papers</div> <div>This question did not appear in any of the loaded GSEB Science board papers.</div> </div>;
+
+
+// ============================================
+// SIMILARITY MATCHING
+// ============================================
+
+function getWordOverlapScore(queryNorm, paperNorm) {
+
+  const stopWords = new Set([
+    "what", "is", "the", "of", "in",
+    "a", "an", "to", "and", "for",
+    "with", "on", "how", "why",
+    "explain", "write", "define",
+    "find", "calculate"
+  ]);
+
+  const qWords = [
+    ...new Set(
+      queryNorm.split(" ").filter(
+        w => w.length > 2 && !stopWords.has(w)
+      )
+    )
+  ];
+
+  if (qWords.length === 0) return 0;
+
+  let hits = 0;
+
+  for (const word of qWords) {
+
+    if (paperNorm.includes(word)) {
+      hits++;
+    }
+
+  }
+
+  return hits / qWords.length;
+
 }
-resultsEl.innerHTML = matchesHTML;
+
+
+// ============================================
+// QUESTION SEARCH
+// ============================================
+
+function searchQuestion() {
+
+  const query =
+    document.getElementById("queryInput").value.trim();
+
+  const resultsEl =
+    document.getElementById("results");
+
+  resultsEl.innerHTML = "";
+
+  if (query.length < 10) {
+
+    resultsEl.textContent =
+      "Please enter a complete question (at least 10 characters).";
+
+    return;
+
+  }
+
+  const qNorm = normalizeText(query);
+
+  const qNoNum = stripNumbers(query);
+
+  const hasNumbers = /\d/.test(query);
+
+  let matchesHTML = "";
+
+  for (const paper of loadedPapers) {
+
+    // 1. EXACT MATCH
+
+    const exactIdx = paper.normText.indexOf(qNorm);
+
+    if (exactIdx !== -1) {
+
+      matchesHTML += `
+        <div class="result exact">
+
+          <div class="badge" style="color:#047857;">
+            Asked Directly in Board Exam
+
+            <span class="year-tag">
+              GSEB ${escapeHTML(paper.examYear)}
+            </span>
+          </div>
+
+          <div>
+            This exact question appeared in the
+            GSEB ${escapeHTML(paper.examYear)} Science paper.
+          </div>
+
+          <div class="snippet">
+            <strong>Paper Extract:</strong>
+            ${escapeHTML(getSnippet(
+              paper.rawText,
+              exactIdx,
+              query.length
+            ))}
+          </div>
+
+        </div>
+      `;
+
+      continue;
+
+    }
+
+
+    // 2. SAME QUESTION WITH DIFFERENT NUMBERS
+
+    const noNumIdx = paper.noNumText.indexOf(qNoNum);
+
+    if (hasNumbers && noNumIdx !== -1) {
+
+      matchesHTML += `
+        <div class="result num-diff">
+
+          <div class="badge" style="color:#b45309;">
+            Asked With Different Numbers
+
+            <span class="year-tag">
+              GSEB ${escapeHTML(paper.examYear)}
+            </span>
+          </div>
+
+          <div>
+            A matching numerical question was found in
+            GSEB ${escapeHTML(paper.examYear)}.
+          </div>
+
+          <div class="snippet">
+            <strong>Original Paper Extract:</strong>
+            ${escapeHTML(getSnippet(
+              paper.rawText,
+              noNumIdx,
+              qNoNum.length
+            ))}
+          </div>
+
+        </div>
+      `;
+
+      continue;
+
+    }
+
+
+    // 3. SIMILAR QUESTION
+
+    const score = getWordOverlapScore(
+      qNorm,
+      paper.normText
+    );
+
+    if (score >= 0.75) {
+
+      matchesHTML += `
+        <div class="result similar">
+
+          <div class="badge" style="color:#1d4ed8;">
+            Similar Question Found
+
+            <span class="year-tag">
+              GSEB ${escapeHTML(paper.examYear)}
+            </span>
+          </div>
+
+          <div>
+            Related keywords found in
+            GSEB ${escapeHTML(paper.examYear)}.
+
+            (${Math.round(score * 100)}% keyword overlap)
+          </div>
+
+        </div>
+      `;
+
+    }
+
+  }
+
+
+  if (!matchesHTML) {
+
+    matchesHTML = `
+      <div class="result not-found">
+
+        <div class="badge" style="color:#b91c1c;">
+          Not Found in Loaded Papers
+        </div>
+
+        <div>
+          No sufficiently strong match was found
+          in the loaded GSEB Science board papers.
+        </div>
+
+      </div>
+    `;
+
+  }
+
+  resultsEl.innerHTML = matchesHTML;
+
 }
-document.getElementById("searchBtn").addEventListener("click", searchQuestion);
+
+
+// ============================================
+// EVENTS
+// ============================================
+
+document
+  .getElementById("searchBtn")
+  .addEventListener("click", searchQuestion);
+
 initPDFs();
+
 </script>
+
 </body>
 </html>
