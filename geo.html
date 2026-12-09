@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeoSpot — GPS Location & Top 5 Famous Places</title>
+  <!-- Leaflet CSS for interactive OpenStreetMap -->
+  <link rel="stylesheet" href="https://unpkg.com" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --accent: #38bdf8;
+      --good: #22c55e;
+      --warn: #f59e0b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 20px;
+    }
+    .app { width: 100%; max-width: 560px; }
+    h1 { font-size: 1.5rem; margin-bottom: 4px; }
+    p.sub { color: var(--muted); margin-top: 0; font-size: 0.9rem; }
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+      border: 1px solid #334155;
+    }
+    .btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 700;
+      padding: 14px;
+      border-radius: 10px;
+      border: none;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    input[type="file"] { display: none; }
+    #preview {
+      width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-top: 12px;
+      display: none;
+    }
+    #map {
+      height: 240px;
+      width: 100%;
+      border-radius: 10px;
+      margin-top: 12px;
+      display: none;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+    .badge.high { background: rgba(34, 197, 94, 0.2); color: var(--good); }
+    .badge.low { background: rgba(245, 158, 11, 0.2); color: var(--warn); }
+    .spot-item {
+      background: #0f172a;
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .spot-item h3 { margin: 0 0 4px; font-size: 1rem; color: var(--accent); }
+    .spot-item p { margin: 0; font-size: 0.85rem; color: var(--muted); }
+    .map-link {
+      background: #334155;
+      color: var(--text);
+      text-decoration: none;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      white-space: nowrap;
+    }
+    .status { font-size: 0.88rem; color: var(--muted); text-align: center; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>📍 GeoSpot (Map + GPS)</h1>
+    <p class="sub">Snap a photo to log your spot — uses GPS & map data (zero AI) to show your location, accuracy, and 5 famous places nearby.</p>
+
+    <div class="card">
+      <label class="btn" for="photoInput">📷 Click Photo & Detect Location</label>
+      <input type="file" id="photoInput" accept="image/*" capture="environment" />
+
+      <img id="preview" alt="Captured photo" />
+      <div class="status" id="status"></div>
+    </div>
+
+    <div class="card" id="locationCard" style="display:none;">
+      <h2 style="margin:0 0 6px;font-size:1.15rem;" id="placeTitle">Detecting...</h2>
+      <p style="margin:0;color:#cbd5e1;font-size:0.9rem;" id="fullAddress"></p>
+      <div id="accuracyBadge"></div>
+      <div id="map"></div>
+    </div>
+
+    <div class="card" id="famousCard" style="display:none;">
+      <h2 style="margin:0 0 12px;font-size:1.15rem;">🏛️ 5 Famous Places Near You</h2>
+      <div id="famousList"></div>
+    </div>
+  </div>
+
+  <!-- Leaflet JS for OpenStreetMap -->
+  <script src="https://unpkg.com"></script>
+  <script>
+    const photoInput = document.getElementById("photoInput");
+    const preview = document.getElementById("preview");
+    const statusEl = document.getElementById("status");
+    const locationCard = document.getElementById("locationCard");
+    const famousCard = document.getElementById("famousCard");
+    const famousList = document.getElementById("famousList");
+
+    let mapInstance = null;
+
+    photoInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      // Show captured photo
+      const reader = new FileReader();
+      reader.onload = () => {
+        preview.src = reader.result;
+        preview.style.display = "block";
+      };
+      reader.readAsDataURL(file);
+
+      // Fetch high-accuracy GPS location
+      locateUser();
+    });
+
+    function locateUser() {
+      if (!("geolocation" in navigator)) {
+        statusEl.textContent = "❌ Geolocation is not supported by your browser.";
+        return;
+      }
+
+      statusEl.textContent = "📡 Acquiring high-accuracy GPS signal...";
+      locationCard.style.display = "none";
+      famousCard.style.display = "none";
+
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          const accuracy = Math.round(pos.coords.accuracy); // in meters
+
+          statusEl.textContent = "";
+          locationCard.style.display = "block";
+
+          // 1. Display Accuracy Badge
+          const isHighAcc = accuracy <= 100;
+          document.getElementById("accuracyBadge").innerHTML = `
+            <span class="badge ${isHighAcc ? "high" : "low"}">
+              🎯 GPS Accuracy: ±${accuracy} meters (${isHighAcc ? "High" : "Approximate"})
+            </span>
+          `;
+
+          // 2. Render Interactive Map + Accuracy Circle
+          renderMap(lat, lng, accuracy);
+
+          // 3. Reverse Geocode via OpenStreetMap Nominatim (Free, No Key)
+          await fetchAddress(lat, lng);
+
+          // 4. Fetch 5 Famous Nearby Landmarks via Wikipedia GeoSearch (Free, No Key)
+          await fetchFamousPlaces(lat, lng);
+        },
+        (err) => {
+          statusEl.textContent = `❌ Location error (${err.message}). Please allow location access and use HTTPS/localhost.`;
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 15000,
+          maximumAge: 0
+        }
+      );
+    }
+
+    function renderMap(lat, lng, accuracy) {
+      const mapEl = document.getElementById("map");
+      mapEl.style.display = "block";
+
+      if (mapInstance) {
+        mapInstance.remove();
+      }
+
+      mapInstance = L.map("map").setView([lat, lng], 15);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "© OpenStreetMap contributors"
+      }).addTo(mapInstance);
+
+      // Pin at user's coordinates
+      L.marker([lat, lng]).addTo(mapInstance).bindPopup("You are here").openPopup();
+
+      // Circle showing GPS accuracy radius
+      L.circle([lat, lng], {
+        radius: accuracy,
+        color: "#38bdf8",
+        fillColor: "#38bdf8",
+        fillOpacity: 0.15
+      }).addTo(mapInstance);
+    }
+
+    async function fetchAddress(lat, lng) {
+      try {
+        const res = await fetch(
+          `https://openstreetmap.org{lat}&lon=${lng}`
+        );
+        const data = await res.json();
+        const addr = data.address || {};
+
+        const mainName =
+          data.name ||
+          addr.attraction ||
+          addr.suburb ||
+          addr.neighbourhood ||
+          addr.city ||
+          addr.town ||
+          "Current Location";
+
+        document.getElementById("placeTitle").textContent = `📌 ${mainName}`;
+        document.getElementById("fullAddress").textContent = data.display_name || `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+      } catch {
+        document.getElementById("placeTitle").textContent = `📌 Coordinates: ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+      }
+    }
+
+    async function fetchFamousPlaces(lat, lng) {
+      famousCard.style.display = "block";
+      famousList.innerHTML = `<p style="color:#94a3b8;font-size:0.9rem;">Searching famous landmarks within 10 km...</p>`;
+
+      try {
+        // Wikipedia GeoSearch finds notable/famous landmarks, monuments, and places around coordinates
+        const url = `https://wikipedia.org{lat}|${lng}&gsradius=10000&gslimit=5&format=json&origin=*`;
+        const res = await fetch(url);
+        const data = await res.json();
+        const places = data.query?.geosearch || [];
+
+        if (!places.length) {
+          famousList.innerHTML = `<p style="color:#94a3b8;">No famous Wikipedia landmarks found within 10 km.</p>`;
+          return;
+        }
+
+        famousList.innerHTML = places
+          .map((place, index) => {
+            const distKm = (place.dist / 1000).toFixed(2);
+            const gmapsUrl = `https://google.com{place.lat},${place.lon}`;
+            return `
+              <div class="spot-item">
+                <div>
+                  <h3>${index + 1}. ${place.title}</h3>
+                  <p>📏 ${distKm} km away (${Math.round(place.dist)} m)</p>
+                </div>
+                <a class="map-link" href="${gmapsUrl}" target="_blank" rel="noopener">Open Map ↗</a>
+              </div>
+            `;
+          })
+          .join("");
+      } catch (err) {
+        famousList.innerHTML = `<p style="color:#f59e0b;">Could not load nearby landmarks.</p>`;
+      }
+    }
+  </script>
+</body>
+</html>
