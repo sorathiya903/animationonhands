@@ -9,7 +9,7 @@
 
   <!-- PasteDB Widget -->
   <script
-    src="https://cdn.jsdelivr.net/gh/sorathiya903/pastedb-widgets@0.0.2/widget.js"
+    src="https://cdn.jsdelivr.net/gh/sorathiya903/pastedb-widgets@0.0.3/widget.js"
     defer>
   </script>
 
@@ -104,20 +104,19 @@ if(true){
     }
 
     /* Deliberately aggressive CSS to test Shadow DOM */
-    pdb {
-      font-family: "Comic Sans MS", cursive !important;
-      color: red !important;
-      background: yellow !important;
-      border: 5px dashed red !important;
-    }
+    pdb-widget {
+  background: yellow !important;
+  color: red !important;
+  border: 5px dashed red !important;
+  font-family: "Comic Sans MS", cursive !important;
+}
 
-    pdb * {
-      font-family: "Comic Sans MS", cursive !important;
-      color: red !important;
-      background: yellow !important;
-      border: 3px solid red !important;
-      font-size: 30px !important;
-    }
+pdb-widget * {
+  background: yellow !important;
+  color: red !important;
+  border: 3px solid red !important;
+  font-size: 30px !important;
+}
 
     button {
       background: red !important;
@@ -181,13 +180,13 @@ if(true){
     </p>
 
     <!-- INLINE WIDGET -->
-    <pdb
+    <pdb-widget
       pid="guide"
       mode="inline"
       theme="dark"
       height="350px"
       title="My Embedded Paste">
-    </pdb>
+    </pdb-widget>
 
     <div class="demo-card">
       <h2>After the widget</h2>
@@ -214,13 +213,13 @@ if(true){
     </p>
 
     <!-- FLOATING WIDGET -->
-    <pdb
+    <pdb-widget
       pid="guide"
       mode="floating"
       theme="light"
       position="bottom-right"
       title="Quick Notes">
-    </pdb>
+    </pdb-widget>
   </section>
 
   <footer>
