@@ -4,43 +4,219 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PasteDB Widget Test</title>
- <script src="https://cdn.jsdelivr.net/npm/eruda"></script>
 
-<script>
+  <title>PasteDB Widgets - Test Page</title>
 
-if(true){
-
-  eruda.init();
-
-} </script>
+  <!-- PasteDB Widget -->
   <script
-    src="./widget.js"
+    src="https://cdn.jsdelivr.net/gh/sorathiya903/pastedb-widgets@0.0.2/widget.js"
     defer>
   </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #eaf0ff;
+      color: #172033;
+      line-height: 1.6;
+    }
+
+    /* Website navigation */
+    nav {
+      background: #172554;
+      color: white;
+      padding: 18px 8%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    nav strong {
+      font-size: 21px;
+    }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+      margin-left: 18px;
+    }
+
+    /* Main sections */
+    .section {
+      padding: 65px 8%;
+    }
+
+    .hero {
+      background: linear-gradient(120deg, #dbeafe, #ede9fe);
+    }
+
+    .content-section {
+      background: white;
+    }
+
+    .section h1 {
+      font-size: 38px;
+      margin-top: 0;
+    }
+
+    .section h2 {
+      font-size: 28px;
+    }
+
+    .section p {
+      max-width: 700px;
+    }
+
+    .demo-card {
+      padding: 20px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      margin-top: 20px;
+    }
+
+    .label {
+      display: inline-block;
+      padding: 5px 10px;
+      background: #dbeafe;
+      color: #1d4ed8;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    /* Deliberately aggressive CSS to test Shadow DOM */
+    pdb {
+      font-family: "Comic Sans MS", cursive !important;
+      color: red !important;
+      background: yellow !important;
+      border: 5px dashed red !important;
+    }
+
+    pdb * {
+      font-family: "Comic Sans MS", cursive !important;
+      color: red !important;
+      background: yellow !important;
+      border: 3px solid red !important;
+      font-size: 30px !important;
+    }
+
+    button {
+      background: red !important;
+      color: yellow !important;
+      border: 5px solid black !important;
+      font-size: 24px !important;
+    }
+
+    pre {
+      background: yellow !important;
+      color: red !important;
+    }
+
+    footer {
+      padding: 35px 8%;
+      background: #172554;
+      color: white;
+    }
+  </style>
 </head>
-<body bg-color="blue">
 
-  <h1>My Website</h1>
-  <p>This is some content before the widget.</p>
+<body>
 
-  <pdb
-    pid="guide"
-    mode="inline"
-    theme="dark"
-    height="350px"
-    title="My Paste">
-  </pdb>
+  <nav>
+    <strong>My Website</strong>
+    <div>
+      <a href="#home">Home</a>
+      <a href="#inline">Inline Demo</a>
+      <a href="#floating">Floating Demo</a>
+    </div>
+  </nav>
 
-  <p>This content appears after the widget.</p>
+  <!-- SECTION 1 -->
+  <section class="section hero" id="home">
+    <h1>Welcome to My Website</h1>
 
-  <pdb
-    pid="YOUR_PUBLIC_PASTE_ID"
-    mode="floating"
-    theme="dark"
-    position="bottom-right"
-    title="Quick Notes">
-  </pdb>
+    <p>
+      This is a sample website used to test the PasteDB
+      embeddable widget.
+    </p>
+
+    <div class="demo-card">
+      <span class="label">SECTION 1</span>
+      <h2>Before the widget</h2>
+      <p>
+        This content appears before the embedded PasteDB widget.
+        The widget should not affect this section's layout or styling.
+      </p>
+    </div>
+  </section>
+
+  <!-- SECTION 2 -->
+  <section class="section content-section" id="inline">
+    <span class="label">SECTION 2 · INLINE WIDGET</span>
+
+    <h2>PasteDB Inline Embed</h2>
+
+    <p>
+      The widget should appear exactly where its custom HTML
+      element is placed.
+    </p>
+
+    <!-- INLINE WIDGET -->
+    <pdb
+      pid="YOUR_PUBLIC_PASTE_ID"
+      mode="inline"
+      theme="dark"
+      height="350px"
+      title="My Embedded Paste">
+    </pdb>
+
+    <div class="demo-card">
+      <h2>After the widget</h2>
+      <p>
+        This content should appear after the widget, not inside it.
+      </p>
+    </div>
+  </section>
+
+  <!-- SECTION 3 -->
+  <section class="section hero" id="floating">
+    <span class="label">SECTION 3 · FLOATING WIDGET</span>
+
+    <h2>Floating Widget Test</h2>
+
+    <p>
+      A floating PasteDB button should appear in the bottom-right
+      corner of your screen.
+    </p>
+
+    <p>
+      Click it to open the paste panel. Click again or use the
+      close button to hide it.
+    </p>
+
+    <!-- FLOATING WIDGET -->
+    <pdb
+      pid="YOUR_PUBLIC_PASTE_ID"
+      mode="floating"
+      theme="light"
+      position="bottom-right"
+      title="Quick Notes">
+    </pdb>
+  </section>
+
+  <footer>
+    <h2>Website Footer</h2>
+    <p>
+      End of the test page. The floating widget should remain
+      accessible above the page content.
+    </p>
+  </footer>
 
 </body>
 </html>
